@@ -384,7 +384,7 @@ def compile_zig_module(
         # including locating Python headers for the target.
         flags.append(f"-Dtarget={crosscompile.get_triple_name()}")
     with contextlib.chdir(folder):
-        call_command("zig", "build", *flags)
+        call_command(*ZigCompiler.zig_base_path, "build", *flags)
         lib_path = Path.cwd() / "zig-out" / "lib" / _zig_shared_lib_name(name)
     if not path_exists(lib_path):
         raise SmeltError(
@@ -417,7 +417,7 @@ def compile_zig_executable(
     project's `build.zig` installed in `zig-out/bin`. Host builds only.
     """
     with contextlib.chdir(folder):
-        call_command("zig", "build", *(flags or []))
+        call_command(*ZigCompiler.zig_base_path, "build", *(flags or []))
         file_name = f"{exe_name}.exe" if platform.system() == "Windows" else exe_name
         exe_path = Path.cwd() / "zig-out" / "bin" / file_name
     if not path_exists(exe_path):
